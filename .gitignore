@@ -1,0 +1,21 @@
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*_preview*.png
+
+# Lean build artifacts
+*.olean
+audit_out.txt
+
+# Python caches
+__pycache__/
+.pytest_cache/
+*.pyc
+.venv/

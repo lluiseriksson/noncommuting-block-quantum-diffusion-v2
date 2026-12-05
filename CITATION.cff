@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+title: "Noncommuting Block Measurements Generate Quantum Diffusion: A Three-Obstruction Convergence Hierarchy, a Noncommutative Connectivity Gap, and Exact Algebraic Architectures"
+message: "If you use this software, formalization, or data, please cite the AIRR.SCIENCE v2 record below."
+type: software
+authors:
+  - family-names: Eriksson
+    given-names: Lluis
+    affiliation: "Independent Researcher, Östersund, Sweden"
+    email: editor@airr.science
+version: "v1.0.0"
+date-released: "2026-12-05"
+license: MIT
+repository-code: "https://github.com/lluiseriksson/noncommuting-block-quantum-diffusion-v2"
+url: "https://airr.science/papers/ARR-2026-3A3YP2CEH79D4RV0/"
+identifiers:
+  - type: other
+    value: "ARR-2026-3A3YP2CEH79D4RV0"
+    description: "AIRR.SCIENCE persistent record identifier (v2)"

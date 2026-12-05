@@ -1,0 +1,97 @@
+{
+  "ast_audit": {
+    "path": "/srv/work/pc-main/legacy-upgrade/work_3A3YP2CE/repo/src/python/verify_noncommuting_v2.py",
+    "ast_zero_float": true,
+    "violations": 0
+  },
+  "explicit_test_hamiltonians": {
+    "H_gen": {
+      "rank_K": 6,
+      "rank_C": 6,
+      "K_frob_sq": "341/64",
+      "M_frob_sq": "191/2048",
+      "J_frob_sq": "5899/24576",
+      "P_frob_sq": "567999/8388608",
+      "M_is_zero": false,
+      "J_is_zero": false,
+      "P_is_zero": false
+    },
+    "H_hor": {
+      "rank_K": 6,
+      "rank_C": 6,
+      "K_frob_sq": "209/16",
+      "M_frob_sq": "0",
+      "J_frob_sq": "65417/36864",
+      "P_frob_sq": "0",
+      "M_is_zero": true,
+      "J_is_zero": false,
+      "P_is_zero": true
+    },
+    "H_cent": {
+      "rank_K": 6,
+      "rank_C": 6,
+      "K_frob_sq": "209/16",
+      "M_frob_sq": "0",
+      "J_frob_sq": "4473/4096",
+      "P_frob_sq": "13/1024",
+      "M_is_zero": true,
+      "J_is_zero": false,
+      "P_is_zero": false
+    }
+  },
+  "H_diamond": {
+    "f_poly": "22849*w**4 - 40560*w**3 - 70146*w**2 + 50544*w + 6561",
+    "isolating_interval": [
+      "3263/1250",
+      "5221/2000"
+    ],
+    "sturm_root_count": 1,
+    "f_at_lo_negative": true,
+    "f_at_hi_positive": true,
+    "A_min_on_interval": "801/8000",
+    "B_min_on_interval": "40763/1875",
+    "ABC_max_on_interval": "-28941401/9789000",
+    "M_H_diamond_zero": true,
+    "J_H_diamond_zero_mod_ideal": true,
+    "P_H_diamond_23": "15*s/4",
+    "P_H_diamond_matrix": [
+      [
+        "15*s/4",
+        "3*s*(4*w - 9)/4",
+        "3*s*(1 - w)"
+      ],
+      [
+        "3*s*(4*w - 9)/4",
+        "3*s*(1 - w)",
+        "15*s/4"
+      ],
+      [
+        "3*s*(1 - w)",
+        "15*s/4",
+        "3*s*(4*w - 9)/4"
+      ]
+    ]
+  },
+  "H_star": {
+    "rank_K_star": 15,
+    "rank_C_star": 15,
+    "ker_dim": 1,
+    "det_15x15_minor": 2386667520,
+    "left_inverse_denom": 776910,
+    "charpoly_Z_factorization_verified": true,
+    "gamma_star_interval": [
+      "909/2000",
+      "4547/10000"
+    ],
+    "sturm_q2_0_to_lo": 0,
+    "sturm_q2_lo_to_hi": 1,
+    "sturm_q1_0_to_hi": 0,
+    "sturm_q3_0_to_hi": 0
+  },
+  "psd_dominance_identity": {
+    "H_gen": true,
+    "H_hor": true,
+    "H_cent": true
+  },
+  "all_exact_checks_passed": true
+}

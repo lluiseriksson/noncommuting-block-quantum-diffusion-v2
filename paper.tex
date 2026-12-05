@@ -1,0 +1,676 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Noncommuting Block Measurements Generate Quantum Diffusion: A Three-Obstruction Convergence Hierarchy, a Noncommutative Connectivity Gap, and Exact Algebraic Architectures},
+  pdfauthor={Lluis Eriksson},
+  pdfsubject={Quantum Physics; Quantum Zeno diffusion, GKLS generators, diamond-norm mixing, exact algebraic witnesses}
+}
+\usepackage{microtype}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cI}{\mathcal{I}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\ad}{\operatorname{ad}}
+\newcommand{\Ad}{\operatorname{Ad}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\off}{\mathrm{off}}
+\newcommand{\norm}[1]{\|#1\|}
+\newcommand{\dnorm}[1]{\|#1\|_{\diamond}}
+
+\title{\textbf{Noncommuting Block Measurements Generate Quantum Diffusion}\\[0.35em]
+\large A Three-Obstruction Convergence Hierarchy, a Noncommutative Connectivity Gap,\\
+and Exact Algebraic Architectures}
+
+\author{Lluis Eriksson\\[0.25em]
+\small Independent Researcher, \"Ostersund, Sweden\\
+\small \texttt{editor@airr.science}}
+
+\date{5 December 2026 \quad (Version 2)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Repeated projective measurements are usually analyzed either in the ballistic Zeno scaling or after reduction to classical outcome probabilities. We study a different finite-dimensional regime in which each nonselective measurement retains a full matrix algebra inside every degenerate outcome block. Let $E(X)=\sum_{a=1}^{r} P_a X P_a$ be the block pinching onto $\cA=\bigoplus_{a=1}^r B(\cH_a)\subset B(\cH)$, let $E_\tau$ be its unitary rotation by $e^{-i\tau H}$, and close one cycle by $\Phi_\tau = E \circ E_\tau \circ E$. We prove, uniformly on compact time intervals and in diamond norm, that $\Phi_{\sqrt{t/n}}^n \to e^{-tK_H}E$, where $K_H = E\ad_H(1-E)\ad_H E$ acts on $\cA$ as $K_H|_{\cA} = C_H^* C_H$ with commutator frame $C_H = (1-E)\ad_H|_{\cA}$. The limit is a genuinely quantum Markov semigroup on $\cA$ with explicit block-jump GKLS operators $L_{ba}=\sqrt{2}\,P_b H P_a$ ($b\neq a$), whose algebraic form also yields the rigorous diamond-norm bound $\dnorm{K_H}\le 4\norm{E(H_{\off}^2)}\le 4\norm{H}^2$ without invoking false norms on $1-E$. Beyond upper bounds, we identify three exact local obstructions on $\cL(\cA)$ for the unprocessed physical product: the cubic map $M_H$ produces a nonzero $n^{-1/2}$ coefficient; after $M_H=0$, the quartic product obstruction $J_H$ produces a nonzero $n^{-1}$ coefficient; after $M_H=J_H=0$, the quintic obstruction $P_H$ produces a nonzero $n^{-3/2}$ coefficient; and if all three vanish, the error is $O(n^{-2})$. All three integral coefficient transforms are injective on $\cL(\cA)$. An exact three-record algebraic Hamiltonian $H_\diamond$ has $M_{H_\diamond}=J_{H_\diamond}=0$ and $(P_{H_\diamond})_{23}=15\sqrt{w}/4\neq 0$, proving attainment of the third branch. The fixed algebra is $\cF_H=\cA\cap\{H_{\off}\}'$. Whenever $H_{\off}\neq 0$, the least positive singular value $\sigma_+(C_H)$ of $C_H$ defines a noncommutative connectivity gap $\gamma_H=\sigma_+(C_H)^2$: $\gamma_H$ is the exact asymptotic exponential mixing rate in diamond norm, while $\sigma_+(C_H)=\sqrt{\gamma_H}$ is $2$-Lipschitz lower-stable under Hermitian perturbations (making $\gamma_H$ locally Lipschitz on primitive architectures). Rank-one blocks reduce exactly to twice the squared-coupling graph Laplacian, recovering $2\lambda_2(L_H)$ when the coupling graph is connected. An eight-dimensional rational four-qubit-block architecture $H_*$ is certified irreducible; its characteristic polynomial factors over $\Z$ across three invariant subspaces, and its gap $\gamma_*$ is the unique root in $(909/2000,4547/10000)$ of an explicit quartic. Standalone zero-Mathlib Lean~4.36.0 formalization (40 kernel-checked theorems), AST-audited zero-float SymPy certificates, and certified primal--dual Watrous diamond-norm SDP benchmarks accompany this version at \url{https://github.com/lluiseriksson/noncommuting-block-quantum-diffusion-v2} (tag \texttt{v1.0.0}) and \url{https://airr.science/papers/ARR-2026-3A3YP2CEH79D4RV0/}.
+\end{abstract}
+
+\section{Problem and main results}
+
+Fix a finite-dimensional Hilbert space decomposed into $r\ge 1$ orthogonal outcome sectors,
+\begin{equation}\label{eq:decomp}
+  \cH = \bigoplus_{a=1}^{r} \cH_a, \qquad d = \dim \cH, \qquad \cA = \bigoplus_{a=1}^{r} B(\cH_a) \subset B(\cH),
+\end{equation}
+with orthogonal sector projections $P_1,\ldots,P_r$ ($\sum_{a=1}^r P_a = I$). The trace-preserving conditional expectation onto $\cA$ is the block pinching
+\begin{equation}\label{eq:pinch}
+  E(X) = \sum_{a=1}^{r} P_a X P_a.
+\end{equation}
+Unlike a rank-one pinching, $E$ need not destroy entanglement with a reference system: each record value $a$ retains the full quantum state on $\cH_a$. This is the minimal setting in which sequential nonselective measurements cease to be an ordinary finite-state Markov chain.
+
+Let $H = H^* \in B(\cH)$, $U_\tau = e^{-i\tau H}$, and
+\begin{equation}\label{eq:cycle}
+  E_\tau = \Ad_{U_\tau} \circ E \circ \Ad_{U_\tau^*}, \qquad \Phi_\tau = E \circ E_\tau \circ E,
+\end{equation}
+where $\Ad_U(X)=U X U^*$. One cycle therefore begins and ends in the same record algebra $\cA$ while visiting a nearby unitarily rotated algebra. Write $D = \ad_H$ with $\ad_H(X) = [H,X]$, equip $B(\cH)$ with the Hilbert--Schmidt inner product $\langle X, Y\rangle_2 = \Tr(X^* Y)$, and define the commutator frame $C_H : \cA \to \cA^\perp$ and the diffusive generator $K_H : B(\cH) \to B(\cH)$ by
+\begin{equation}\label{eq:CK}
+  C_H = (1-E)\ad_H\big|_{\cA}, \qquad K_H = E\ad_H(1-E)\ad_H E.
+\end{equation}
+Throughout this manuscript we distinguish carefully between maps acting on the full space $B(\cH)$ and their restrictions to $\cA$: by construction $K_H$ vanishes identically on $\cA^\perp = \ker E$ and leaves $\cA$ invariant, so $K_H = E K_H E$, its restriction satisfies $K_H|_{\cA} = C_H^* C_H : \cA \to \cA$, and on $B(\cH)$ one has $K_H = (C_H^* C_H)E$.
+
+The paper establishes the following chain of results:
+\begin{enumerate}
+  \item[(i)] The closed cycle $\Phi_\tau$ has zero first derivative at $\tau=0$ and exact quadratic defect $-K_H$ (Theorem~\ref{thm:taylor}).
+  \item[(ii)] Under diffusive scaling $\tau_n = \sqrt{t/n}$, $\Phi_{\tau_n}^n \to e^{-tK_H}E$ in diamond norm uniformly on compact time intervals, with explicit finite-$n$ constants proved rigorously via the GKLS block-jump norm bound $\dnorm{K_H}\le 4\norm{E(H_{\off}^2)}\le 4\norm{H}^2$ (Theorem~\ref{thm:diffusive}).
+  \item[(iii)] Three exact superoperator obstructions $(M_H, J_H, P_H)$ on $\cL(\cA)$ with injective integral transforms classify four sharp convergence branches—$\Theta(n^{-1/2})$, $\Theta(n^{-1})$, $\Theta(n^{-3/2})$, and $O(n^{-2})$—and govern prelimit orientation memory $\Phi_{+\sqrt{t/n}}^n - \Phi_{-\sqrt{t/n}}^n$ (Theorem~\ref{thm:hierarchy} and Corollary~\ref{cor:orientation}).
+  \item[(iv)] On $\cA$, $-K_H$ admits an exact trace-symmetric block-jump GKLS representation with jumps $L_{ba}=\sqrt{2}\,P_b H P_a$ for $b\neq a$ (Theorem~\ref{thm:gkls}).
+  \item[(v)] The fixed algebra is $\cF_H = \cA\cap\{H_{\off}\}'$. Whenever $H_{\off}\neq 0$, $\gamma_H = \sigma_+(C_H)^2 > 0$ is the exact asymptotic exponential mixing rate in diamond norm, while $\sigma_+(C_H)=\sqrt{\gamma_H}$ is $2$-Lipschitz lower-stable under Hermitian perturbations (Theorems~\ref{thm:fixed}--\ref{thm:mixing} and Proposition~\ref{prop:robust}).
+  \item[(vi)] Rank-one blocks reduce exactly to twice the squared-coupling graph Laplacian (Corollary~\ref{cor:graph}); exact algebraic witnesses realize the third convergence branch ($H_\diamond$, Proposition~\ref{prop:diamond}) and an irreducible four-qubit-block architecture ($H_*$, Proposition~\ref{prop:hstar}).
+\end{enumerate}
+
+All channel statements below are formulated on the full operator algebra $B(\cH)$, retaining the initial pinching $E$ on the right. Consequently, every diamond-norm estimate incorporates arbitrary reference systems without silently substituting a reduced block norm.
+
+\section{Local Taylor expansion and exact obstructions}
+
+Set $D = \ad_H$ and $Q = 1 - E$. Since $\Ad_{U_\tau} = e^{-i\tau D}$ on $B(\cH)$,
+\begin{equation}\label{eq:phi_exp}
+  \Phi_\tau = E e^{-i\tau D} E e^{i\tau D} E.
+\end{equation}
+For each integer $r\ge 1$, define the compressed commutator powers $A_H^{(r)} : B(\cH) \to B(\cH)$ by
+\begin{equation}\label{eq:Ar}
+  A_H^{(r)} = E D^r E.
+\end{equation}
+Every $A_H^{(r)}$ belongs to the subspace $\cL_E := \{T \in \cL(B(\cH)) : T = E T E\} \cong \cL(\cA)$ of superoperators supported on $\cA$ and mapping into $\cA$. Write $A_H = A_H^{(1)} = EDE$ and $B_H = A_H^{(2)} = ED^2E$, and define the cubic, quartic, and quintic superoperators in $\cL_E$:
+\begin{align}
+  M_H &= \frac{i}{2}\,[A_H, B_H], \label{eq:MH}\\
+  N_H &= \frac{1}{12} A_H^{(4)} + \frac{1}{4}\bigl(A_H^{(2)}\bigr)^2 - \frac{1}{6}\bigl(A_H^{(1)} A_H^{(3)} + A_H^{(3)} A_H^{(1)}\bigr), \label{eq:NH}\\
+  J_H &= N_H - \frac{1}{2} K_H^2, \label{eq:JH}\\
+  P_H &= \frac{i}{24}\,[A_H^{(4)}, A_H^{(1)}] + \frac{i}{12}\,[A_H^{(2)}, A_H^{(3)}]. \label{eq:PH}
+\end{align}
+Note that $N_H$ is the fourth Taylor coefficient of the single cycle $\Phi_\tau$, whereas $J_H = N_H - \frac{1}{2}K_H^2$ is its fourth-order defect relative to the target exponential $e^{-\tau^2 K_H}E = E - \tau^2 K_H + \frac{1}{2}\tau^4 K_H^2 - \cdots$.
+
+\begin{theorem}[Diamond Taylor law and exact local obstructions]\label{thm:taylor}
+For every real $\tau$,
+\begin{equation}\label{eq:taylor3}
+  \Phi_\tau = E - \tau^2 K_H + R_\tau, \qquad \dnorm{R_\tau} \le \frac{32}{3}\,\norm{H}^3 |\tau|^3.
+\end{equation}
+More precisely,
+\begin{equation}\label{eq:taylor4}
+  \Phi_\tau = E - \tau^2 K_H + \tau^3 M_H + S_\tau, \qquad \dnorm{S_\tau} \le \frac{32}{3}\,\norm{H}^4 |\tau|^4.
+\end{equation}
+At fourth and fifth orders one has the exact refinements
+\begin{align}
+  \Phi_\tau &= E - \tau^2 K_H + \tau^3 M_H + \tau^4 N_H + T_\tau, & \dnorm{T_\tau} &\le \frac{128}{15}\,\norm{H}^5 |\tau|^5, \label{eq:taylor5}\\
+  \Phi_\tau &= E - \tau^2 K_H + \tau^3 M_H + \tau^4 N_H + \tau^5 P_H + U_\tau, & \dnorm{U_\tau} &\le \frac{256}{45}\,\norm{H}^6 |\tau|^6. \label{eq:taylor6}
+\end{align}
+Thus the local remainder $R_\tau$ is $O(\tau^4)$ if and only if $M_H = 0$. A physically transparent sufficient condition is
+\begin{equation}\label{eq:central}
+  E(H) \in Z(\cA),
+\end{equation}
+under which $A_H = 0$, $M_H = 0$, and
+\begin{equation}\label{eq:central_bound}
+  \dnorm{R_\tau} \le \frac{32}{3}\,\norm{H}^4 |\tau|^4.
+\end{equation}
+Condition \eqref{eq:central} permits arbitrary distinct scalar energies $\lambda_a P_a$ on different blocks.
+\end{theorem}
+
+\begin{proof}
+Differentiating \eqref{eq:phi_exp} by Leibniz' rule (Appendix~\ref{app:taylor}) gives
+\[
+  \Phi_\tau^{(m)} = \sum_{j=0}^{m} \binom{m}{j} E(-iD)^j e^{-i\tau D} E (iD)^{m-j} e^{i\tau D} E.
+\]
+Since $E$ and $e^{\pm i\tau D}$ are CPTP channels ($\dnorm{\cdot}=1$) and $\dnorm{D}\le 2\norm{H}$, we obtain
+\[
+  \sup_{s\in\R} \dnorm{\Phi_s^{(m)}} \le 2^m (2\norm{H})^m = (4\norm{H})^m.
+\]
+Taylor's integral remainder at orders $m=3,4,5,6$ yields the constants $(4\norm{H})^m / m!$, which equal $\frac{32}{3}\norm{H}^3$, $\frac{32}{3}\norm{H}^4$, $\frac{128}{15}\norm{H}^5$, and $\frac{256}{45}\norm{H}^6$, respectively.
+
+Evaluating the compressed exponential product $E(\sum_{j\ge 0} \frac{(-i\tau D)^j}{j!}) E (\sum_{k\ge 0} \frac{(i\tau D)^k}{k!}) E$ term by term gives:
+\begin{itemize}
+  \item order $1$: $i(-A_H^{(1)} + A_H^{(1)}) = 0$;
+  \item order $2$: $A_H^{(1)} A_H^{(1)} - A_H^{(2)} = E D E D E - E D^2 E = -E D(1-E)D E = -K_H$;
+  \item order $3$: $\frac{i}{2}(A_H^{(1)} A_H^{(2)} - A_H^{(2)} A_H^{(1)}) = M_H$;
+  \item order $4$: $\frac{1}{12}A_H^{(4)} + \frac{1}{4}(A_H^{(2)})^2 - \frac{1}{6}(A_H^{(1)} A_H^{(3)} + A_H^{(3)} A_H^{(1)}) = N_H$;
+  \item order $5$: the pure $A_H^{(5)}$ terms cancel, leaving $\frac{i}{24}(A_H^{(4)}A_H^{(1)} - A_H^{(1)}A_H^{(4)}) + \frac{i}{12}(A_H^{(2)}A_H^{(3)} - A_H^{(3)}A_H^{(2)}) = P_H$.
+\end{itemize}
+Finally, for $X\in\cA$ one has $E[H,X] = [E(H),X]$ (Appendix~\ref{app:central}). Under \eqref{eq:central}, $E(H)$ commutes with every $X\in\cA$, so $A_H = EDE = 0$, hence $M_H = 0$ and \eqref{eq:central_bound} follows from \eqref{eq:taylor4}.
+\end{proof}
+
+The positivity of $K_H|_{\cA}$ is structural rather than perturbative: for every $X\in\cA$,
+\begin{equation}\label{eq:psd}
+  \langle X, K_H X\rangle_2 = \norm{C_H X}_2^2 \ge 0.
+\end{equation}
+Identity \eqref{eq:psd} simultaneously governs the GKLS generator, the fixed algebra, the spectral gap, and the perturbation bound below.
+
+\section{Uniform diffusive product limit and three-obstruction hierarchy}
+
+Before establishing the uniform product convergence rate, we record the exact diamond-norm bound for $K_H$ via its block-jump decomposition (established purely algebraically in Theorem~\ref{thm:gkls}, independent of Section~3). Importantly, a naive submultiplicative estimate on $K_H = E D (1-E) D E$ would lose a factor of $2$ because $\dnorm{1-E} = 2(1 - 1/r) > 1$ for $r\ge 3$. The block-jump form avoids this pitfall completely and yields a sharper shift-invariant bound.
+
+\begin{lemma}[Rigorous diamond-norm bound for $K_H$]\label{lem:K_diamond}
+Let $H_{\off} = H - E(H)$ and $M := E(H_{\off}^2) = \sum_{a=1}^r P_a H(I - P_a) H P_a \ge 0$. Then:
+\begin{enumerate}
+  \item[(a)] $K_H$ is invariant under shifting $H$ by any block-diagonal Hermitian operator $Z\in\cA$: $K_{H-Z} = K_H$. In particular, $K_H = K_{H_{\off}} = K_{H-cI}$ for every $c\in\R$.
+  \item[(b)] For all $X\in B(\cH)$,
+  \begin{equation}\label{eq:K_decomp}
+    K_H(X) = \{M, E(X)\} - \Psi(X), \qquad \Psi(X) := \sum_{a\neq b} L_{ba} X L_{ba}^*, \quad L_{ba} = \sqrt{2}\,P_b H P_a.
+  \end{equation}
+  \item[(c)] One has the exact operator dominance $0 \le M \le \min\bigl(\norm{H}^2, \norm{H_{\off}}^2, \inf_{c\in\R}\norm{H-cI}^2\bigr)\,I$, and
+  \begin{equation}\label{eq:K_dnorm}
+    \dnorm{K_H} \le 4\norm{M} \le 4\norm{H}^2.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), if $Z\in\cA$, then $P_b(H-Z)P_a = P_b H P_a$ whenever $b\neq a$; equivalently, for $X\in\cA$, $(1-E)[Z,X] = 0$, so $C_{H-Z} = C_H$ and $K_{H-Z} = K_H$.
+
+For (b), the purely algebraic block expansion of Theorem~\ref{thm:gkls} gives $K_H(X) = -L_H(E(X)) = \{M, E(X)\} - \sum_{a\neq b} L_{ba} E(X) L_{ba}^*$. Because $P_a E(X) P_a = P_a X P_a$, we have $L_{ba} E(X) L_{ba}^* = L_{ba} X L_{ba}^*$, establishing \eqref{eq:K_decomp}.
+
+For (c), for each sector $a$ we have $(I-P_a)E(H)P_a = (I-P_a)P_a H P_a = 0$, hence $(I-P_a)H_{\off}P_a = (I-P_a)H P_a$. Since $0 \le I - P_a \le I$,
+\[
+  0 \le P_a H_{\off}^2 P_a = P_a H(I - P_a)H P_a \le P_a H^2 P_a \le \norm{H}^2 P_a.
+\]
+Summing over the pairwise orthogonal projections $P_a$ yields $0 \le M = \bigoplus_a P_a H(I-P_a)H P_a \le \norm{H}^2 I$, so $\norm{M}\le \norm{H}^2$. Applying the same estimate after replacing $H$ by $H_{\off}$ or $H-cI$ (which leaves $M$ invariant) gives the sharper minimum bound.
+
+Finally, since $E$ is CPTP ($\dnorm{E}=1$) and left/right multiplication by $M$ has diamond norm $\norm{M}$, the anticommutator term obeys $\dnorm{\{M, E(\cdot)\}} \le 2\norm{M}$. Meanwhile, $\Psi$ is completely positive, so its diamond norm equals $\norm{\Psi^*(I)}$ (proved in Appendix~\ref{app:conventions}):
+\[
+  \Psi^*(I) = \sum_{a\neq b} L_{ba}^* L_{ba} = 2\sum_{a=1}^{r} \sum_{b\neq a} P_a H P_b H P_a = 2M,
+\]
+whence $\dnorm{\Psi} = 2\norm{M}$. By the triangle inequality, $\dnorm{K_H} \le 2\norm{M} + 2\norm{M} = 4\norm{M} \le 4\norm{H}^2$.
+\end{proof}
+
+\begin{theorem}[Ancilla-complete diffusive Zeno limit]\label{thm:diffusive}
+Let $h = \norm{H}$, $t \ge 0$, $n \ge 1$, and $\tau_n = \sqrt{t/n}$. Put $\kappa := 4\norm{E(H_{\off}^2)} \le 4h^2$. Then
+\begin{equation}\label{eq:diffusive_bound}
+  \dnorm{\Phi_{\tau_n}^n - e^{-tK_H}E} \le \frac{32}{3} h^3 \frac{t^{3/2}}{\sqrt{n}} + \frac{\kappa^2 t^2}{2n} e^{\kappa t/n} \le \frac{32}{3} h^3 \frac{t^{3/2}}{\sqrt{n}} + \frac{8 h^4 t^2}{n} e^{4 h^2 t/n}.
+\end{equation}
+If $M_H = 0$—in particular, under the block-centrality condition \eqref{eq:central}—the first term may be replaced by
+\begin{equation}\label{eq:diffusive_M0}
+  \frac{32}{3} h^4 \frac{t^2}{n}.
+\end{equation}
+In particular, $\Phi_{\sqrt{t/n}}^n \to e^{-tK_H}E$ in diamond norm, uniformly for $t$ in compact subsets of $[0,\infty)$. The general rate is $O(n^{-1/2})$ and every cubic-free architecture has rate $O(n^{-1})$.
+\end{theorem}
+
+\begin{proof}
+Both $\Phi_\tau$ and $e^{-sK_H}E$ ($s\ge 0$) are CPTP channels (the latter follows from the purely algebraic GKLS form in Theorem~\ref{thm:gkls}). Hence channel telescoping has no growth factor: with $s = t/n$,
+\[
+  \dnorm{\Phi_{\sqrt{s}}^n - e^{-tK_H}E} \le n\,\dnorm{\Phi_{\sqrt{s}} - e^{-sK_H}E}
+  \le n\,\dnorm{\Phi_{\sqrt{s}} - (E - sK_H)} + n\,\dnorm{(e^{-sK_H} - 1 + sK_H)E}.
+\]
+Theorem~\ref{thm:taylor} bounds the first term by $\frac{32}{3}h^3 t^{3/2}/\sqrt{n}$ in general, and by $\frac{32}{3}h^4 t^2/n$ when $M_H = 0$. For the second term, Lemma~\ref{lem:K_diamond} gives $\dnorm{K_H} \le \kappa \le 4h^2$, so the exponential series satisfies
+\[
+  \dnorm{(e^{-sK_H} - 1 + sK_H)E} \le \sum_{k=2}^\infty \frac{s^k \kappa^k}{k!} \le \frac{s^2 \kappa^2}{2} e^{s\kappa}.
+\]
+Multiplying by $n$ and substituting $s = t/n$ yields \eqref{eq:diffusive_bound}.
+\end{proof}
+
+To classify the sharp convergence rates, define for each $t > 0$ the linear integral transform $\cI_t : \cL_E \to \cL(B(\cH))$ on superoperators $T = ETE \in \cL_E \cong \cL(\cA)$ by
+\begin{equation}\label{eq:It}
+  \cI_t(T) := \int_0^1 e^{-(1-s)t K_H}\, T\, e^{-s t K_H} E \, ds.
+\end{equation}
+
+\begin{theorem}[Sharp three-obstruction hierarchy]\label{thm:hierarchy}
+For every $t > 0$, the transform $\cI_t$ is injective on $\cL_E \cong \cL(\cA)$. Define
+\begin{equation}\label{eq:GFR}
+  G_t = t^{3/2}\cI_t(M_H), \qquad F_t = t^2\cI_t(J_H), \qquad R_t = t^{5/2}\cI_t(P_H).
+\end{equation}
+Then:
+\begin{enumerate}
+  \item[(a)] $\sqrt{n}\bigl(\Phi_{\sqrt{t/n}}^n - e^{-tK_H}E\bigr) \to G_t$ in diamond norm, with $G_t = 0 \iff M_H = 0$.
+  \item[(b)] If $M_H = 0$, then $n\bigl(\Phi_{\sqrt{t/n}}^n - e^{-tK_H}E\bigr) \to F_t$ in diamond norm, with $F_t = 0 \iff J_H = 0$.
+  \item[(c)] If $M_H = J_H = 0$, then $n^{3/2}\bigl(\Phi_{\sqrt{t/n}}^n - e^{-tK_H}E\bigr) \to R_t$ in diamond norm, with $R_t = 0 \iff P_H = 0$.
+\end{enumerate}
+Consequently,
+\begin{equation}\label{eq:hierarchy_rates}
+\begin{aligned}
+  M_H \neq 0 &: & \dnorm{\Phi_{\sqrt{t/n}}^n - e^{-tK_H}E} &= \dnorm{G_t}\,n^{-1/2} + o(n^{-1/2}),\\
+  M_H = 0,\; J_H \neq 0 &: & \dnorm{\Phi_{\sqrt{t/n}}^n - e^{-tK_H}E} &= \dnorm{F_t}\,n^{-1} + o(n^{-1}),\\
+  M_H = J_H = 0,\; P_H \neq 0 &: & \dnorm{\Phi_{\sqrt{t/n}}^n - e^{-tK_H}E} &= \dnorm{R_t}\,n^{-3/2} + o(n^{-3/2}),\\
+  M_H = J_H = P_H = 0 &: & \dnorm{\Phi_{\sqrt{t/n}}^n - e^{-tK_H}E} &= O(n^{-2}).
+\end{aligned}
+\end{equation}
+This classifies the first four orders of the unprocessed single-channel iterate \eqref{eq:cycle}; it is not a claim about multi-product extrapolation schemes.
+\end{theorem}
+
+\begin{proof}
+We first verify injectivity of $\cI_t$ on $\cL_E \cong \cL(\cA)$. Since $K_H|_{\cA} = C_H^* C_H$ is Hilbert--Schmidt self-adjoint and positive semidefinite on $\cA$, choose an orthonormal eigenbasis $\{U_i\}$ of $\cA$ with eigenvalues $\lambda_i \ge 0$. For any $T\in \cL_E$, the matrix entry of $\cI_t(T)|_{\cA}$ in this basis is
+\[
+  \langle U_i, \cI_t(T) U_j \rangle_2 = f_{ij}(t)\,\langle U_i, T U_j\rangle_2, \qquad f_{ij}(t) := \int_0^1 e^{-(1-s)t\lambda_i - st\lambda_j}\,ds > 0.
+\]
+Every Schur multiplier $f_{ij}(t)$ is strictly positive, so $\cI_t(T) = 0$ if and only if $T|_{\cA} = 0$, which for $T = ETE \in \cL_E$ is equivalent to $T = 0$.
+
+Now write $A_n = \Phi_{\sqrt{t/n}}$ and $B_n = e^{-(t/n)K_H}E$, both CPTP channels mapping into $\cA$ and satisfying $A_n E = A_n$, $B_n E = B_n$. For any $n\ge 1$, exact telescoping gives
+\[
+  A_n^n - B_n^n = \sum_{k=0}^{n-1} B_n^{n-1-k}(A_n - B_n)A_n^k.
+\]
+Comparing against the single-insertion sum $S_n := \sum_{k=0}^{n-1} B_n^{n-1-k}(A_n - B_n)B_n^k$ and using $\dnorm{A_n^k - B_n^k} \le k\dnorm{A_n - B_n} \le n\dnorm{A_n - B_n}$ yields
+\[
+  \dnorm{(A_n^n - B_n^n) - S_n} \le \sum_{k=0}^{n-1} \dnorm{A_n - B_n}\,\dnorm{A_n^k - B_n^k} \le n^2 \dnorm{A_n - B_n}^2.
+\]
+\emph{Case (a):} By \eqref{eq:taylor4} and the exponential expansion, $A_n - B_n = (t/n)^{3/2} M_H + O_\diamond(n^{-2})$, so $\dnorm{A_n - B_n} = O(n^{-3/2})$ and $\dnorm{(A_n^n - B_n^n) - S_n} = O(n^{-1})$. Multiplying by $\sqrt{n}$, the Riemann sum
+\[
+  \sqrt{n}\,S_n = t^{3/2} \frac{1}{n} \sum_{k=0}^{n-1} e^{-(n-1-k)tK_H/n} M_H e^{-ktK_H/n} E + O_\diamond(n^{-1/2})
+\]
+converges in diamond norm to $G_t = t^{3/2}\cI_t(M_H)$.
+
+\emph{Case (b):} Assume $M_H = 0$. By \eqref{eq:taylor5} and \eqref{eq:JH}, $A_n - B_n = (t/n)^2 J_H + O_\diamond(n^{-5/2})$, so $\dnorm{A_n - B_n} = O(n^{-2})$ and $n\,\dnorm{(A_n^n - B_n^n) - S_n} \le n^3 O(n^{-4}) = O(n^{-1}) \to 0$. Hence $n(A_n^n - B_n^n) \to t^2\cI_t(J_H) = F_t$.
+
+\emph{Case (c):} Assume $M_H = J_H = 0$. By \eqref{eq:taylor6}, $A_n - B_n = (t/n)^{5/2} P_H + O_\diamond(n^{-3})$, so $\dnorm{A_n - B_n} = O(n^{-5/2})$ and $n^{3/2}\dnorm{(A_n^n - B_n^n) - S_n} \le n^{7/2} O(n^{-5}) = O(n^{-3/2}) \to 0$. Hence $n^{3/2}(A_n^n - B_n^n) \to t^{5/2}\cI_t(P_H) = R_t$.
+
+Finally, if $M_H = J_H = P_H = 0$, then $\dnorm{A_n - B_n} = O(n^{-3})$ by \eqref{eq:taylor6}, so channel telescoping gives $\dnorm{A_n^n - B_n^n} \le n\,\dnorm{A_n - B_n} = O(n^{-2})$. Norm convergence and injectivity of $\cI_t$ yield \eqref{eq:hierarchy_rates}.
+\end{proof}
+
+\begin{corollary}[Orientation memory is prelimit]\label{cor:orientation}
+For every $t > 0$, the forward and reverse cycles $\Phi_{+\sqrt{t/n}}^n$ and $\Phi_{-\sqrt{t/n}}^n$ share the same diffusive limit $e^{-tK_H}E$.
+\begin{enumerate}
+  \item[(a)] If $M_H \neq 0$, then
+  \[
+    \sqrt{n}\bigl(\Phi_{+\sqrt{t/n}}^n - \Phi_{-\sqrt{t/n}}^n\bigr) \longrightarrow 2 G_t
+  \]
+  in diamond norm, so their diamond distance is sharply $\Theta(n^{-1/2})$.
+  \item[(b)] If $M_H = 0$ (regardless of whether $J_H$ vanishes), then
+  \[
+    n^{3/2}\bigl(\Phi_{+\sqrt{t/n}}^n - \Phi_{-\sqrt{t/n}}^n\bigr) \longrightarrow 2 R_t
+  \]
+  in diamond norm, with $R_t$ given by \eqref{eq:GFR}. Thus the orientation distance is $O(n^{-3/2})$ and is sharply $\Theta(n^{-3/2})$ if and only if $P_H \neq 0$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Part (a) follows immediately by subtracting Theorem~\ref{thm:hierarchy}(a) for $+H$ and $-H$, since $K_{-H}=K_H$ and $M_{-H}=-M_H$.
+
+For part (b), assume $M_H = 0$ (allowing $J_H \neq 0$). Let $A_\pm := \Phi_{\pm\sqrt{t/n}}$ and $B := e^{-(t/n)K_H}E$. All even terms in \eqref{eq:taylor6} cancel in $A_+ - A_-$, and the cubic term vanishes because $M_H = 0$; hence
+\[
+  A_+ - A_- = \frac{2 t^{5/2}}{n^{5/2}}\, P_H + \bigl(U_{+\sqrt{t/n}} - U_{-\sqrt{t/n}}\bigr), \qquad \dnorm{U_{\pm\sqrt{t/n}}} \le \frac{256}{45} h^6 \frac{t^3}{n^3},
+\]
+so $\dnorm{A_+ - A_-} = O(n^{-5/2})$. Meanwhile, since $M_H = 0$, Theorem~\ref{thm:taylor} and Lemma~\ref{lem:K_diamond} give $\dnorm{A_\pm - B} = O(n^{-2})$, so channel telescoping yields $\dnorm{A_\pm^j - B^j} \le j\dnorm{A_\pm - B} = O(n^{-1})$ uniformly over $0 \le j \le n-1$. Now telescope directly:
+\[
+  A_+^n - A_-^n = \sum_{k=0}^{n-1} A_+^{n-1-k}(A_+ - A_-)A_-^k.
+\]
+Comparing each term against $S_n^{\mathrm{or}} := \sum_{k=0}^{n-1} B^{n-1-k}(A_+ - A_-)B^k$ via
+\begin{align*}
+  A_+^{n-1-k}(A_+ - A_-)A_-^k - B^{n-1-k}(A_+ - A_-)B^k
+  &= (A_+^{n-1-k} - B^{n-1-k})(A_+ - A_-)A_-^k \\
+  &\quad + B^{n-1-k}(A_+ - A_-)(A_-^k - B^k)
+\end{align*}
+and using $\dnorm{A_\pm} = \dnorm{B} = 1$, every summand has diamond norm bounded by
+\[
+  \bigl(\dnorm{A_+^{n-1-k} - B^{n-1-k}} + \dnorm{A_-^k - B^k}\bigr)\dnorm{A_+ - A_-} = O(n^{-1})\cdot O(n^{-5/2}) = O(n^{-7/2}).
+\]
+Summing over $k=0,\ldots,n-1$ shows that all $J_H\neq 0$ cross-terms vanish at order $\dnorm{(A_+^n - A_-^n) - S_n^{\mathrm{or}}} = O(n^{-5/2})$, i.e., $O(n^{-1})$ after multiplying by $n^{3/2}$. Finally, inserting $A_+ - A_- = 2t^{5/2}n^{-5/2}P_H + O_\diamond(n^{-3})$ into $n^{3/2}S_n^{\mathrm{or}}$ yields the Riemann sum converging in diamond norm to $2 t^{5/2}\cI_t(P_H) = 2 R_t$. Injectivity of $\cI_t$ on $\cL_E$ gives the sharp $\Theta(n^{-3/2})$ criterion.
+\end{proof}
+
+This separates scales cleanly: orientation can be operationally visible at finite cycle number, whereas second-order diffusion forgets it. Any surviving orientation signal must therefore be sought in the odd prelimit corrections or in an architecture whose macroscopic scaling retains odd orders.
+
+\section{The emergent quantum Markov semigroup}
+
+Write $H_{ab} = P_a H P_b$. For $\rho = \bigoplus_{a=1}^r \rho_a \in \cA$, define $L_H : \cA \to \cA$ blockwise by
+\begin{equation}\label{eq:LH}
+  (L_H \rho)_a = 2 \sum_{b\neq a} H_{ab} \rho_b H_{ba} - \left\{ \sum_{b\neq a} H_{ab} H_{ba},\; \rho_a \right\}.
+\end{equation}
+
+\begin{theorem}[Block-jump GKLS representation]\label{thm:gkls}
+On $\cA$, $L_H = -K_H|_{\cA}$. Equivalently, $-K_H|_{\cA}$ has the GKLS representation \cite{Lindblad1976,GKLS1976} with jump operators
+\begin{equation}\label{eq:jumps}
+  L_{ba} = \sqrt{2}\, P_b H P_a, \qquad b \neq a.
+\end{equation}
+Hence $(e^{-tK_H}|_{\cA})_{t\ge 0}$ is a completely positive, trace-preserving, unital, and Hilbert--Schmidt self-adjoint quantum Markov semigroup on $\cA$ (and $e^{-tK_H}E$ is a CPTP channel on $B(\cH)$ for every $t\ge 0$).
+\end{theorem}
+
+\begin{proof}
+Inserting \eqref{eq:jumps} into $\sum_{a\neq b}\bigl(L_{ba}\rho L_{ba}^* - \frac{1}{2}\{L_{ba}^* L_{ba}, \rho\}\bigr)$ and extracting the $a$-th diagonal block yields \eqref{eq:LH}. Conversely, for $\rho\in\cA$ we have $P_a\rho = \rho P_a = \rho_a$, so the $(b,a)$ off-diagonal block ($b\neq a$) of $(1-E)[H,\rho]$ is $H_{ba}\rho_a - \rho_b H_{ba}$. Taking the $a$-th diagonal block of $-E[H,(1-E)[H,\rho]]$ gives
+\[
+  -\sum_{b\neq a} \Bigl(H_{ab}(H_{ba}\rho_a - \rho_b H_{ba}) - (H_{ab}\rho_b - \rho_a H_{ab})H_{ba}\Bigr)
+  = 2\sum_{b\neq a} H_{ab}\rho_b H_{ba} - \left\{\sum_{b\neq a} H_{ab} H_{ba},\,\rho_a\right\},
+\]
+which equals $(L_H\rho)_a$. Because $L_H$ is purely dissipative with $L_{ba}^* = L_{ab}$, the GKLS form guarantees complete positivity, trace preservation, and unitality on $\cA$; Hilbert--Schmidt self-adjointness follows from $K_H|_{\cA} = C_H^* C_H$. Composing with the CPTP map $E$ shows $e^{-tK_H}E$ is CPTP on $B(\cH)$. Note that this proof is purely algebraic and does not depend on Section~3.
+\end{proof}
+
+Each jump $L_{ba}$ transports an entire block density matrix rather than a scalar population. Whenever $\dim\cH_a > 1$, coherences internal to a record block are transported, rotated, or damped according to the matrix couplings $H_{ab}$. This is precisely where the dynamics becomes irreducibly quantum.
+
+\section{Noncommutative connectivity and exact mixing exponent}
+
+Let $H_{\off} = H - E(H)$, and let $\cF_H := \{X \in \cA : e^{-tK_H}X = X\ \forall t \ge 0\}$ denote the fixed algebra of $(e^{-tK_H}|_{\cA})_{t\ge 0}$ inside $\cA$ (equivalently, the fixed-point set of $e^{-tK_H}E$ in $B(\cH)$).
+
+\begin{theorem}[Fixed algebra and commutator-frame gap]\label{thm:fixed}
+One has
+\begin{equation}\label{eq:fixed_alg}
+  \cF_H = \ker(K_H|_{\cA}) = \ker(C_H) = \cA \cap \{H_{\off}\}'.
+\end{equation}
+Let $\Pi_H : B(\cH) \to \cF_H$ be the trace-preserving Hilbert--Schmidt conditional expectation onto $\cF_H$. Then $\cF_H = \cA$ if and only if $H_{\off} = 0$ (equivalently $K_H = 0$, including the trivial one-block case $r=1$), in which case $e^{-tK_H}E = E = \Pi_H$ identically for all $t\ge 0$.
+
+Assume the non-degeneracy condition $H_{\off} \neq 0$ (equivalently $\cF_H \subsetneq \cA$, which requires $r \ge 2$ and $d \ge 2$). Then $\cA \ominus \cF_H \neq \{0\}$, and the noncommutative connectivity gap
+\begin{equation}\label{eq:gap}
+  \gamma_H := \min \left\{ \frac{\norm{C_H X}_2^2}{\norm{X}_2^2} : 0 \neq X \in \cA,\; X \perp \cF_H \right\} = \sigma_+(C_H)^2 > 0
+\end{equation}
+is well-defined and equals both the least positive eigenvalue of $K_H|_{\cA}$ and the square of the least positive singular value $\sigma_+(C_H)$ of $C_H : \cA \to \cA^\perp$. If $d > 1$ and $\cF_H = \C I$ (which automatically forces $r \ge 2$ and $H_{\off} \neq 0$), then the semigroup is primitive and $\Pi_H = \Omega$, where $\Omega(X) = \Tr(X)I/d$.
+\end{theorem}
+
+\begin{proof}
+By \eqref{eq:psd}, for $X\in\cA$ we have $K_H X = 0$ if and only if $C_H X = 0$. Since $X\in\cA$ satisfies $[E(H), X]\in\cA$, we have $(1-E)[H,X] = (1-E)[H_{\off}, X] = [H_{\off}, X]$ because $H_{\off}$ has zero diagonal blocks and $X$ is block-diagonal. This proves \eqref{eq:fixed_alg}, showing in particular that $\cF_H$ is a unital $*$-subalgebra of $\cA$.
+
+For the degeneracy equivalence, note that $\cA' = \bigoplus_{a=1}^r \C P_a \subseteq \cA$. Hence $\cF_H = \cA$ holds if and only if $H_{\off} \in \cA' \subseteq \cA$, which holds if and only if $H_{\off} = E(H_{\off}) = 0$. When $H_{\off}\neq 0$, the orthogonal complement $\cA\ominus\cF_H$ is nonzero, so the finite-dimensional spectral theorem applied to $K_H|_{\cA} = C_H^* C_H \ge 0$ shows that \eqref{eq:gap} is well-defined, strictly positive, and equals both the least positive eigenvalue of $K_H|_{\cA}$ and $\sigma_+(C_H)^2$. Finally, if $d > 1$ and $\cF_H = \C I$, then $\dim\cA = \sum_a (\dim\cH_a)^2 \ge d > 1 = \dim\cF_H$, so $H_{\off}\neq 0$ and $r \ge 2$ automatically; trace symmetry then makes $I/d$ the unique invariant state and $\Pi_H = \Omega$.
+\end{proof}
+
+\begin{theorem}[Exact diamond-norm mixing exponent]\label{thm:mixing}
+Assume $H_{\off} \neq 0$ (equivalently $\cF_H \subsetneq \cA$). Then for all $t \ge 0$,
+\begin{equation}\label{eq:mixing}
+  \frac{1}{2} e^{-\gamma_H t} \le \frac{1}{2}\dnorm{e^{-tK_H}E - \Pi_H} \le \frac{d}{2} e^{-\gamma_H t}.
+\end{equation}
+Thus $\gamma_H$ is the exact asymptotic exponential mixing rate in diamond norm. In the primitive case ($d>1$ and $\cF_H = \C I$), $\Pi_H = \Omega$. (In the degenerate case $H_{\off}=0$, $e^{-tK_H}E - \Pi_H = 0$ identically for all $t\ge 0$.)
+\end{theorem}
+
+\begin{proof}
+Set $T_t = e^{-tK_H}E - \Pi_H$. Since $K_H$ and $\Pi_H$ vanish on $\cA^\perp$ and $\Pi_H$ is the orthogonal projection onto $\cF_H = \ker(K_H|_{\cA})$, the Hilbert--Schmidt operator norm of $T_t$ equals $\norm{e^{-tK_H}|_{\cA\ominus\cF_H}}_{2\to 2} = e^{-\gamma_H t}$. As shown in Appendix~\ref{app:conversion}, any linear map $T$ on $B(\cH)$ obeys $\dnorm{T}\le d\norm{T}_{2\to 2}$, proving the upper bound in \eqref{eq:mixing}.
+
+For the lower bound, since $H_{\off}\neq 0$ the eigenspace $\ker(K_H|_{\cA} - \gamma_H I) \subset \cA\ominus\cF_H$ is nonzero. Because $K_H$ is Hermiticity-preserving, we may choose a nonzero Hermitian eigenoperator $X \in \cA\ominus\cF_H$ with $K_H X = \gamma_H X$. Then $\Pi_H(X) = 0$ and $T_t(X/\norm{X}_1) = e^{-\gamma_H t} X/\norm{X}_1$, which has trace norm $e^{-\gamma_H t}$. Hence $\dnorm{T_t}\ge \norm{T_t}_{1\to 1} \ge e^{-\gamma_H t}$, proving the lower half of \eqref{eq:mixing}.
+\end{proof}
+
+\begin{proposition}[Lipschitz robustness of $\sigma_+(C_H) = \sqrt{\gamma_H}$]\label{prop:robust}
+Assume $d > 1$ and that $H$ is primitive ($\cF_H = \C I$, hence $\gamma_H > 0$). For any Hermitian perturbation $\Delta \in B(\cH)$, define the primitive-subspace Rayleigh minimum on $\cA\ominus\C I$:
+\begin{equation}\label{eq:gamma_tilde}
+  \widetilde{\gamma}_{H+\Delta} := \min \left\{ \frac{\norm{C_{H+\Delta} X}_2^2}{\norm{X}_2^2} : 0 \neq X \in \cA,\; X \perp I \right\}.
+\end{equation}
+Then
+\begin{equation}\label{eq:robust}
+  \sqrt{\widetilde{\gamma}_{H+\Delta}} \ge \sqrt{\gamma_H} - 2\min\bigl(\norm{\Delta},\,\norm{\Delta_{\off}}\bigr) \ge \sqrt{\gamma_H} - 2\norm{\Delta}.
+\end{equation}
+In particular, $2\min(\norm{\Delta},\norm{\Delta_{\off}}) < \sqrt{\gamma_H}$ guarantees $\widetilde{\gamma}_{H+\Delta} > 0$, hence $H+\Delta$ remains primitive ($\cF_{H+\Delta}=\C I$) with $\gamma_{H+\Delta} = \widetilde{\gamma}_{H+\Delta}$ obeying the square of \eqref{eq:robust}. Thus $\sigma_+(C_H) = \sqrt{\gamma_H}$ is $2$-Lipschitz lower-stable under Hermitian perturbations, and $\gamma_H = \sigma_+(C_H)^2$ is locally Lipschitz on the open set of primitive Hamiltonians. Only the off-block part $\Delta_{\off} = \Delta - E(\Delta)$ affects $C_{H+\Delta} - C_H$.
+\end{proposition}
+
+\begin{proof}
+Because $d > 1$ and $\cF_H = \C I$, the subspace $\cA\ominus\C I$ is nonzero. By shift invariance (Lemma~\ref{lem:K_diamond}(a)), $C_{H+\Delta} - C_H = C_\Delta = C_{\Delta_{\off}}$ on $\cA$. For any $X\in \cA\ominus\C I$,
+\[
+  \norm{C_\Delta X}_2 = \norm{(1-E)[\Delta, X]}_2 \le \norm{[\Delta, X]}_2 \le 2\norm{\Delta}\norm{X}_2,
+\]
+and identically $\norm{C_{\Delta_{\off}} X}_2 \le 2\norm{\Delta_{\off}}\norm{X}_2$. By the reverse triangle inequality on $\cA\ominus\C I$,
+\[
+  \norm{C_{H+\Delta} X}_2 \ge \norm{C_H X}_2 - \norm{C_\Delta X}_2 \ge \Bigl(\sqrt{\gamma_H} - 2\min\bigl(\norm{\Delta},\norm{\Delta_{\off}}\bigr)\Bigr)\norm{X}_2,
+\]
+proving \eqref{eq:robust}. Strict positivity of the right-hand side rules out any nonzero $X\in\cA\ominus\C I$ in $\ker C_{H+\Delta}$, so $\cF_{H+\Delta} = \C I$ and $\gamma_{H+\Delta} = \widetilde{\gamma}_{H+\Delta}$.
+\end{proof}
+
+\section{Rank-one reduction and exact third-branch attainment}
+
+Suppose every block is one-dimensional ($\dim\cH_a = 1$ for $a=1,\ldots,r$, so $d=r$) and write $|a\rangle$ for the record basis. Define the weighted graph Laplacian $L_H \in \R^{r\times r}$ with squared-coupling weights $|H_{ab}|^2$:
+\begin{equation}\label{eq:graph_lap}
+  (L_H)_{ab} = -|H_{ab}|^2 \quad (a\neq b), \qquad (L_H)_{aa} = \sum_{b\neq a} |H_{ab}|^2,
+\end{equation}
+and let $G_H = (\{1,\ldots,r\}, \{\{a,b\} : a\neq b,\, H_{ab}\neq 0\})$ be the undirected support graph.
+
+\begin{corollary}[Classical graph boundary]\label{cor:graph}
+For rank-one blocks, identifying diagonal matrices $\cA$ with $\C^r$ yields $K_H|_{\cA} = 2 L_H$. Consequently, $\cF_H$ consists of diagonal matrices constant on each connected component of $G_H$, and whenever $H_{\off}\neq 0$, $\gamma_H = 2\lambda_+(L_H)$ (twice the smallest positive eigenvalue of $L_H$). In particular, the semigroup is primitive if and only if $G_H$ is connected, in which case $\gamma_H = 2\lambda_2(L_H)$ (twice the algebraic connectivity of $G_H$).
+\end{corollary}
+
+For rank-one blocks, \eqref{eq:LH} reduces to an ordinary continuous-time Markov chain on $\{1,\ldots,r\}$. For blocks with $\dim\cH_a > 1$, replacing each matrix block $H_{ab}$ by a scalar weight $\norm{H_{ab}}$ loses the cycle-holonomy consistency encoded in $\cA\cap\{H_{\off}\}'$: a connected support graph is necessary to synchronize block labels, but insufficient for quantum primitivity.
+
+We next show that the third branch of Theorem~\ref{thm:hierarchy} is non-empty by an exact algebraic construction. Let $w$ be the unique real root in $(26104/10000,\, 26105/10000) = (2.6104,\, 2.6105)$ of
+\begin{equation}\label{eq:f_quartic}
+  f(w) = 22849 w^4 - 40560 w^3 - 70146 w^2 + 50544 w + 6561,
+\end{equation}
+set
+\[
+  p = \sqrt{\frac{25}{2} - \frac{19}{4} w}, \qquad q = -\sqrt{20 + \frac{2}{3} w}, \qquad (a,b,c) = \frac{1}{3}(p+q,\; q-2p,\; p-2q),
+\]
+and consider the three-record Hermitian Hamiltonian (with rank-one blocks $1+1+1$)
+\begin{equation}\label{eq:H_diamond}
+  H_\diamond = \begin{pmatrix} a & 1 & 3/2 \\ 1 & b & i\sqrt{w} \\ 3/2 & -i\sqrt{w} & c \end{pmatrix}.
+\end{equation}
+
+\begin{proposition}[Exact attainment of the third branch]\label{prop:diamond}
+For $H_\diamond$ with three rank-one blocks,
+\[
+  M_{H_\diamond} = J_{H_\diamond} = 0, \qquad P_{H_\diamond} \neq 0,
+\]
+with exact $(2,3)$ entry $(P_{H_\diamond})_{23} = \frac{15}{4}\sqrt{w} \neq 0$ in the diagonal basis. Consequently, for every $t > 0$, both its direct diffusive product error and its prelimit orientation distance scale sharply as $\Theta(n^{-3/2})$:
+\[
+  \dnorm{\Phi_{\sqrt{t/n}}^n - e^{-tK_{H_\diamond}}E} = \dnorm{R_t}\,n^{-3/2} + o(n^{-3/2}).
+\]
+\end{proposition}
+
+\begin{proof}
+Rank-one blocks satisfy $E(H_\diamond)\in Z(\cA)$, so $A_{H_\diamond}^{(1)} = 0$ and $M_{H_\diamond} = 0$. Define
+\[
+  A(w) = \frac{25}{2} - \frac{19}{4}w, \qquad B(w) = 20 + \frac{2}{3}w, \qquad C(w) = 8w + \frac{13}{2} - \frac{27}{4w}.
+\]
+Direct expansion of $J_{H_\diamond} = \frac{1}{12}A_{H_\diamond}^{(4)} - \frac{1}{4}(A_{H_\diamond}^{(2)})^2$ reduces all nine entries of $J_{H_\diamond} = 0$ to the three relations $p^2 = A(w)$, $q^2 = B(w)$, and $(q-p)^2 = C(w)$ (equivalently $2pq = A(w)+B(w)-C(w)$). The first two hold by definition, while exact algebra gives the quartic discriminant identity
+\[
+  4 A(w) B(w) - \bigl(A(w)+B(w)-C(w)\bigr)^2 = -\frac{f(w)}{144 w^2} = 0.
+\]
+At the rational endpoints $w_L = 26104/10000$ and $w_R = 26105/10000$, exact rational arithmetic gives $f(w_L) < 0 < f(w_R)$, while $f'(w) > 0$ throughout $[w_L, w_R]$ (certified both by Sturm sequences in SymPy and by a strictly positive degree-$3$ Bernstein expansion in Lean~4, \texttt{WitnessHDiamond.f\_deriv\_pos\_on\_bracket}), establishing existence and uniqueness of $w \in (w_L, w_R)$. On $[w_L, w_R]$, $A(w) \ge A(w_R) = 801/8000 > 0$, $B(w) \ge B(w_L) = 40763/1875 > 0$, and $A(w)+B(w)-C(w) = 26 - \frac{145}{12}w + \frac{27}{4w}$ is strictly decreasing with maximum at $w_L$ equal to $-28941401/9789000 < 0$. Because $p > 0$ and $q < 0$, this selects the negative square root $2pq = A(w)+B(w)-C(w)$, proving $J_{H_\diamond} = 0$ identically. Finally, direct substitution into \eqref{eq:PH} gives $(P_{H_\diamond})_{23} = \frac{15}{4}\sqrt{w} \neq 0$ (kernel-checked in Lean~4, \texttt{WitnessHDiamond.h\_diamond\_P23\_exact}). Theorem~\ref{thm:hierarchy}(c) and Corollary~\ref{cor:orientation}(b) yield the sharp $\Theta(n^{-3/2})$ laws.
+\end{proof}
+
+\section{An exact irreducible four-block architecture}
+
+Take four qubit blocks $\cH_a \cong \C^2$ ($d = 8$, $r = 4$, $\dim\cA = 16$) and the rational block Hamiltonian
+\begin{equation}\label{eq:H_star}
+  H_* = \begin{pmatrix} 0 & I & A & I \\ I & 0 & I & B \\ A & I & 0 & 0 \\ I & B & 0 & 0 \end{pmatrix},
+  \qquad A = \begin{pmatrix} 1 & 0 \\ 0 & 2 \end{pmatrix},
+  \qquad B = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}.
+\end{equation}
+
+\begin{proposition}[Exact irreducibility and gap certificate]\label{prop:hstar}
+For $H_*$, $\cF_{H_*} = \C I_8$ and $\rank(K_{H_*}) = \rank(C_{H_*}) = 15$. Under the orthogonal decomposition of $\cA = \bigoplus_{a=1}^4 M_2(\C)$ into diagonal-entry modes ($8$D), symmetric off-diagonal coherences $E_{01}+E_{10}$ ($4$D), and antisymmetric off-diagonal coherences $E_{01}-E_{10}$ ($4$D), $K_{H_*}|_{\cA}$ block-diagonalizes into $B_8 \oplus B_+ \oplus B_-$, and its characteristic polynomial factors over $\Z$ as
+\begin{equation}\label{eq:chi_star}
+\begin{aligned}
+  \chi_{K_*}(x) &= \underbrace{x(x-8)\bigl(x^6 - 44x^5 + 700x^4 - 5200x^3 + 18880x^2 - 31296x + 18048\bigr)}_{\chi_{B_8}(x)}\\
+  &\quad \times \underbrace{\bigl(x^4 - 26x^3 + 215x^2 - 594x + 228\bigr)}_{\chi_{B_+}(x) =: q_2(x)}
+         \times \underbrace{\bigl(x^4 - 26x^3 + 215x^2 - 626x + 580\bigr)}_{\chi_{B_-}(x) =: q_1(x)}.
+\end{aligned}
+\end{equation}
+Its noncommutative connectivity gap $\gamma_*$ is the unique smallest positive eigenvalue of $K_{H_*}|_{\cA}$, realized in the symmetric coherence sector $B_+$ as the unique root of $q_2(x)$ in
+\begin{equation}\label{eq:gamma_star_int}
+  \frac{909}{2000} < \gamma_* < \frac{4547}{10000}, \qquad \gamma_* = 0.45459953167349515\ldots
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+If $X = \bigoplus_{a=1}^4 X_a \in \cA$ commutes with $H_* = (H_*)_{\off}$, the three identity edges $(1,2)$, $(1,4)$, and $(2,3)$ force $X_1 = X_2 = X_3 = X_4 =: Y$. The remaining edges $(1,3)$ and $(2,4)$ impose $[A, Y] = [B, Y] = 0$. Since $A = \diag(1,2)$ has simple spectrum, $Y$ must be diagonal; commuting with $B = \sigma_x$ then forces its two diagonal entries to coincide, so $Y \in \C I_2$ and $\cF_{H_*} = \C I_8$.
+
+In the $16$-element matrix-unit basis of $\cA$, $K_{H_*}|_{\cA}$ is an exact symmetric integer matrix that block-diagonalizes via the invertible integer basis change $P_{16}$ ($Q_{16}P_{16}=2I_{16}$) into $B_8 \oplus B_+ \oplus B_-$. Exact integer left-inverse certificates ($R_8 B_{8,\mathrm{red}} = 282 I_7$, $R_+ B_+ = 114 I_4$, $R_- B_- = 290 I_4$) prove $\ker(K_{H_*}|_{\cA}) = \C I_8$ and $\rank(K_{H_*}) = 15$ directly. Exact $4\times 4$ Leibniz determinants give $\chi_{B_+}(x)=q_2(x)$ and $\chi_{B_-}(x)=q_1(x)$, while the exact $8\times 8$ Faddeev--LeVerrier recurrence gives $\chi_{B_8}(x) = x(x-8)q_3(x)$, proving \eqref{eq:chi_star}.
+
+Finally, $q_2(909/2000) > 0 > q_2(4547/10000)$, while exact Bernstein positivity certificates (and independently exact Sturm root counts) prove: (i) $q_2(x) > 0$ on $[0, 909/2000]$; (ii) $q_2'(x) < 0$ on $[909/2000, 4547/10000]$ (uniqueness); and (iii) $q_1(x) > 0$, $q_3(x) > 0$, and $8 - x > 0$ throughout $[0, 4547/10000]$. Hence $\gamma_*$ is the unique smallest positive eigenvalue of $K_{H_*}|_{\cA}$ and satisfies \eqref{eq:gamma_star_int}. Every step is independently certified in both zero-float SymPy and Lean~4.36.0 (\texttt{WitnessHStar.lean}).
+\end{proof}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_architecture_spectrum.pdf}
+  \caption{Left: the four-qubit-block architecture $H_*$ of \eqref{eq:H_star}. Identity edges synchronize the internal observables; the noncommuting $A$ and $B$ cycle holonomies reduce their common commutant to scalars. Right: the certified 16-dimensional spectrum of $K_{H_*}|_{\cA}$, with connectivity gap $\gamma_* \approx 0.454600$ carried by the symmetric off-diagonal coherence sector $B_+$.}
+  \label{fig:hstar}
+\end{figure}
+
+This architecture cleanly separates two notions that coincide for scalar graphs: support connectivity synchronizes block labels, whereas primitive quantum mixing additionally requires an irreducible family of matrix cycle holonomies.
+
+\section{Explicit finite-cycle benchmarks, SDP certificates, and resource ledger}
+
+To make every numerical benchmark fully inspectable from the manuscript alone, we specify three explicit rational four-dimensional two-qubit-block Hamiltonians ($\cH = \C^2 \oplus \C^2$, $r=2$, $d=4$):
+\begin{align}
+  H_{\mathrm{gen}} &= \frac{1}{4}\begin{pmatrix} 2 & 1 & 2 & 1 \\ 1 & -2 & 0 & 2 \\ 2 & 0 & 1 & 2 \\ 1 & 2 & 2 & -1 \end{pmatrix}, &
+  H_{\mathrm{hor}} &= \frac{1}{4}\begin{pmatrix} 0 & 0 & 3 & 1 \\ 0 & 0 & 0 & 2 \\ 3 & 0 & 0 & 0 \\ 1 & 2 & 0 & 0 \end{pmatrix}, \label{eq:H_tests}\\
+  H_{\mathrm{cent}} &= H_{\mathrm{hor}} + \frac{1}{2}\diag(1, 1, -1, -1). \label{eq:H_cent}
+\end{align}
+Their exact algebraic obstruction classifications (certified in zero-float SymPy) are:
+\begin{itemize}
+  \item $H_{\mathrm{gen}}$ has $E(H_{\mathrm{gen}}) \notin Z(\cA)$ and $\norm{M_{H_{\mathrm{gen}}}}_F^2 = 191/2048 \neq 0$ ($\norm{M_{H_{\mathrm{gen}}}}_{2\to 2} \approx 0.21064$), realizing Branch~1 ($\Theta(n^{-1/2})$) and prelimit orientation memory $\Theta(n^{-1/2})$.
+  \item $H_{\mathrm{hor}}$ is purely off-block ($E(H_{\mathrm{hor}}) = 0 \in Z(\cA)$), so $M_{H_{\mathrm{hor}}} = 0$, $\norm{J_{H_{\mathrm{hor}}}}_F^2 = 65417/36864 \neq 0$ ($\norm{J_{H_{\mathrm{hor}}}}_{2\to 2} \approx 1.17164$), and $P_{H_{\mathrm{hor}}} = 0$ by parity symmetry, realizing Branch~2 ($\Theta(n^{-1})$) with an $O(n^{-1})$ scaled residual.
+  \item $H_{\mathrm{cent}}$ has distinct nonzero scalar block energies $E(H_{\mathrm{cent}}) = \frac{1}{2}P_1 - \frac{1}{2}P_2 \in Z(\cA)$, illustrating \eqref{eq:central}: $M_{H_{\mathrm{cent}}} = 0$, $\norm{J_{H_{\mathrm{cent}}}}_F^2 = 4473/4096 \neq 0$, and $\norm{P_{H_{\mathrm{cent}}}}_F^2 = 13/1024 \neq 0$, directly testing Corollary~\ref{cor:orientation}(b) when $M_H = 0$ and $J_H \neq 0$.
+\end{itemize}
+
+All convergence tests evaluate column-major superoperators over $\tau \in \{2,4,8,16,32\}\times 10^{-3}$ (local), $n \in \{64,128,256,512,1024,2048\}$ at $t=0.4$ (two-block), and $n \in \{512,1024,2048,4096\}$ at $t=0.1$ ($H_\diamond$). Table~\ref{tab:slopes} summarizes the fitted log--log slopes, confirming every branch of Theorem~\ref{thm:hierarchy} and both regimes of Corollary~\ref{cor:orientation}.
+
+\begin{table}[H]
+\centering
+\caption{Exact algebraic obstruction norms and deterministic log--log convergence slopes for the explicit Hamiltonians \eqref{eq:H_tests}--\eqref{eq:H_cent} and \eqref{eq:H_diamond}.}
+\label{tab:slopes}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Instance & Exact $(\norm{M}_F^2,\norm{J}_F^2,\norm{P}_F^2)$ & Local & Product & Scaled res. & Orient. & Branch \\
+\midrule
+$H_{\mathrm{gen}}$ & $(\frac{191}{2048},\frac{5899}{24576},\frac{567999}{8388608})$ & $3.0234$ ($3.9999^*$) & $-0.5171$ & $-0.5006$ & $-0.5003$ & $\Theta(n^{-1/2})$ \\
+$H_{\mathrm{hor}}$ & $(0,\frac{65417}{36864},0)$ & $3.9999$ & $-1.0008$ & $-1.0009$ & $0$ (exact) & $\Theta(n^{-1})$ \\
+$H_{\mathrm{cent}}$ & $(0,\frac{4473}{4096},\frac{13}{1024})$ & $3.9999$ & $-1.0007$ & $-0.5088$ & $-1.5007$ & $\Theta(n^{-1})$ / Cor.~\ref{cor:orientation}(b) \\
+$H_\diamond$ & $(0,0,(P)_{23}=\frac{15}{4}\sqrt{w})$ & $3.9986$ & $-1.5129$ & $-0.5008$ & $-1.5002$ & $\Theta(n^{-3/2})$ \\
+\bottomrule
+\multicolumn{7}{@{}l}{\scriptsize $^*$For $H_{\mathrm{gen}}$, subtracting the exact $\tau^3 M_H$ term shifts the fitted local Taylor slope from $3.02345$ to $3.99992$.}
+\end{tabular}
+\end{table}
+
+To verify ancilla-complete convergence directly in diamond norm (with reference dimension $d=4$), we compute certified two-sided primal--dual Watrous semidefinite program brackets \cite{Watrous2009} for $\Delta_n = \Phi_{\sqrt{t/n}}^n - e^{-tK_{H_{\mathrm{hor}}}}E$ at $t=0.4$ ($\norm{H_{\mathrm{hor}}} \approx 0.814154$). For any density matrix $\rho\succeq 0$ ($\Tr\rho=1$) and any dual-feasible $Z \succeq 0$, $Z \succeq J(\Delta_n)$, one has
+\[
+  \Tr\Bigl(\bigl((I\otimes\sqrt{\rho}^T)J(\Delta_n)(I\otimes\sqrt{\rho}^T)\bigr)_+\Bigr)
+  \;\le\; \frac{1}{2}\dnorm{\Delta_n}
+  \;\le\; \norm{\Tr_1(Z)}_\infty.
+\]
+Table~\ref{tab:sdp} reports the resulting brackets, achieving duality gaps below $3\times 10^{-11}$ and matching the exact $O(n^{-1})$ scaling beneath half of the dimension-free Theorem~\ref{thm:diffusive} bound \eqref{eq:diffusive_M0}.
+
+\begin{table}[H]
+\centering
+\caption{Certified primal--dual Watrous SDP brackets for $\frac{1}{2}\dnorm{\Phi_{\sqrt{0.4/n}}^n - e^{-0.4 K_{H_{\mathrm{hor}}}}E}$ versus half of the explicit Theorem~\ref{thm:diffusive} bound \eqref{eq:diffusive_bound}--\eqref{eq:diffusive_M0}.}
+\label{tab:sdp}
+\small
+\begin{tabular}{@{}rcccc@{}}
+\toprule
+$n$ & Primal lower bound & Dual upper bound & Duality gap & $\frac{1}{2}\times$ Thm.~\ref{thm:diffusive} bound \\
+\midrule
+$8$   & $4.155736630\times 10^{-3}$ & $4.155736659\times 10^{-3}$ & $2.91\times 10^{-11}$ & $8.69977\times 10^{-2}$ \\
+$32$  & $1.020279875\times 10^{-3}$ & $1.020279876\times 10^{-3}$ & $1.63\times 10^{-12}$ & $2.07999\times 10^{-2}$ \\
+$128$ & $2.539360015\times 10^{-4}$ & $2.539360017\times 10^{-4}$ & $1.46\times 10^{-13}$ & $5.14422\times 10^{-3}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_convergence_hierarchy.pdf}
+  \caption{Deterministic convergence verification on the explicit Hamiltonians \eqref{eq:H_tests}--\eqref{eq:H_cent} and \eqref{eq:H_diamond}. Left: one-cycle Taylor remainder showing cubic ($H_{\mathrm{gen}}$) versus quartic ($H_{\mathrm{hor}}$ and $H_{\mathrm{gen}}-\tau^3 M_H$) scaling. Center: diffusive channel product error resolving all three sharp branches of Theorem~\ref{thm:hierarchy} ($\Theta(n^{-1/2})$, $\Theta(n^{-1})$, and $\Theta(n^{-3/2})$). Right: prelimit orientation memory confirming both regimes of Corollary~\ref{cor:orientation} ($\Theta(n^{-1/2})$ for $H_{\mathrm{gen}}$, and $\Theta(n^{-3/2})$ for both $H_{\mathrm{cent}}$ with $J_H\neq 0$ and $H_\diamond$ with $J_H = 0$).}
+  \label{fig:hierarchy}
+\end{figure}
+
+\paragraph{Resource ledger.}
+The diffusive limit does not make repeated measurement free. For fixed macroscopic diffusive time $t$, $n$ cycles use a rotation step $|\tau_n| = \sqrt{t/n}$, so the total coherent dwell required by a direct implementation scales as
+\begin{equation}\label{eq:dwell}
+  n|\tau_n| = \sqrt{nt},
+\end{equation}
+up to whether forward and reverse rotations are counted separately. To achieve diamond-norm approximation error at most $\varepsilon$ for fixed $H,t$, Theorem~\ref{thm:hierarchy} yields cycle counts $n = \Theta(\varepsilon^{-2})$, $\Theta(\varepsilon^{-1})$, or $\Theta(\varepsilon^{-2/3})$ when the first nonzero obstruction is $M_H$, $J_H$, or $P_H$, respectively, and $n = O(\varepsilon^{-1/2})$ when all three vanish. Block centrality \eqref{eq:central} provides an immediately checkable cubic cancellation ($M_H=0$), cutting the required measurement count from $\Theta(\varepsilon^{-2})$ to $O(\varepsilon^{-1})$ and the coherent dwell from $\Theta(\varepsilon^{-1})$ to $O(\varepsilon^{-1/2})$.
+
+\section{Relation to prior work and novelty boundary}
+
+The ballistic quantum Zeno limit and its projected unitary dynamics are classical results \cite{MisraSudarshan1977}; see the review by Facchi and Pascazio \cite{FacchiPascazio2008} and rigorous product formulas by Exner and Ichinose \cite{ExnerIchinose2005}. General quantum operations and kicks admit a broad Zeno theory \cite{BurgarthEtAl2020}, differently scaled noncommuting products have been studied in quantum control \cite{BurgarthEtAl2019}, and optimal $O(n^{-1})$ convergence rates are established for standard Zeno sequences in infinite dimensions \cite{MobusRouze2023}. We claim none of those frameworks as new.
+
+The closest scaling precedent is Facchi and Ligab\`o \cite{FacchiLigabo2017}: at the $N^{1/2}$ threshold, a selective rank-one survival probability acquires a nontrivial diffusive limit. Here that scalar survival probability is promoted to the full unconditional block channel $\Phi_{\sqrt{t/n}}^n$ on $B(\cH)$, with an explicit block-jump GKLS generator, uniform ancilla-complete diamond-norm control, a fixed-algebra theorem, and a quantitative commutator-frame spectral gap. Sequential rank-one nonselective measurements have also been modeled via doubly stochastic Markov chains \cite{Vourdas2022}; Corollary~\ref{cor:graph} pinpoints the exact boundary where that classical graph reduction applies.
+
+Alternating noncommuting conditional expectations play a central role in quantum functional inequalities \cite{BardetCapelRouze2022}. Our regime differs structurally: the two expectations $E$ and $E_\tau$ coalesce as $\tau\to 0$, and their second-order defect is accumulated over $n$ cycles. Multi-product Zeno formulas cancel successive error orders via linear combinations of several sequences and classical post-processing \cite{Mobus2026}; Theorem~\ref{thm:hierarchy} instead derives the first three exact obstruction transforms for the unprocessed single-channel CPTP iterate \eqref{eq:cycle}. General irreducibility criteria for quantum Markov semigroups remain standard background \cite{ZhangBarthel2024,FagnolaGirotti2025}, and adaptive time-dependent Zeno measurements can generate coherent geometric dynamics \cite{DelCampo2026} rather than trace-symmetric diffusion.
+
+Accordingly, our contribution is bounded to the following conjunction:
+\begin{enumerate}
+  \item[(i)] the full block-record diffusive product limit in diamond norm with explicit finite-$n$ constants proved via the shift-invariant GKLS norm bound;
+  \item[(ii)] the exact cubic, quartic, and quintic superoperator obstructions $(M_H, J_H, P_H)$ with injective integral transforms on $\cL(\cA)$ and the sharp $\Theta(n^{-1/2})$, $\Theta(n^{-1})$, $\Theta(n^{-3/2})$, $O(n^{-2})$ hierarchy plus prelimit orientation memory;
+  \item[(iii)] the block-jump generator, commutator-frame fixed algebra $\cA\cap\{H_{\off}\}'$, exact diamond mixing rate $\gamma_H = \sigma_+(C_H)^2$, and $2$-Lipschitz lower stability of $\sqrt{\gamma_H}$ as one unified package;
+  \item[(iv)] the exact algebraic third-branch witness $H_\diamond$ and rational primitive four-block witness $H_*$ together with standalone zero-Mathlib Lean~4.36.0 and AST-audited zero-float SymPy certificates.
+\end{enumerate}
+
+\section{Limitations and open problems}
+
+All results are finite-dimensional and assume bounded Hamiltonians and ideal projective block measurements. Instrument-level outcome records, finite measurement durations, readout errors, and correlated environmental noise lie outside the present theorems. The numerical constants in Theorem~\ref{thm:diffusive} are dimension-free and unoptimized, and the non-emptiness of the fourth branch ($M_H = J_H = P_H = 0$ with $H_{\off} \neq 0$) remains open. Higher-order multi-product or post-processed schemes lie outside the unprocessed single-channel cycle \eqref{eq:cycle}. The dimension factor $d$ in \eqref{eq:mixing} converts a Hilbert--Schmidt gap into a worst-case ancilla-assisted diamond bound and can likely be tightened for structured block geometries.
+
+Three concrete next problems stand out: (1) determine whether nontrivial architectures exist on the joint zero set $M_H = J_H = P_H = 0$ with $H_{\off}\neq 0$ and classify the sixth-order obstruction; (2) extend the commutator-frame and block-jump representation to general trace-preserving conditional expectations onto finite-dimensional von Neumann subalgebras with non-trivial multiplicity structures; and (3) compute modified logarithmic Sobolev constants for \eqref{eq:LH} to control relative entropy convergence without dimension factors.
+
+\section{Reproducibility, formal verification, and disclosure}
+
+All code, Lean~4 proofs, exact symbolic certificates, numerical benchmarks, and figure-generation scripts for Version~2 are publicly archived under the MIT license at:
+\begin{center}
+  \url{https://github.com/lluiseriksson/noncommuting-block-quantum-diffusion-v2} \quad (tag \texttt{v1.0.0})\\[0.2em]
+  \url{https://airr.science/papers/ARR-2026-3A3YP2CEH79D4RV0/}
+\end{center}
+
+\begin{itemize}
+  \item \textbf{Standalone zero-Mathlib Lean~4.36.0 formalization} (\texttt{src/lean/}): compiled with \texttt{lean -DwarningAsError=true}, zero \texttt{sorry}, zero warnings, zero \texttt{native\_decide}, and audited via \texttt{AuditAxioms.lean} (40 theorems depending exclusively on standard Lean core axioms). \texttt{BlockDiffusionCore.lean} proves universally over all finite dimensions $d$ and block partitions $b$: pinching idempotence, shift invariance $K_{H-Z}=K_H$, the GKLS block-jump identity $K_H = -L_H\circ E$ (Theorem~\ref{thm:gkls}), centrality $\implies A_H^{(1)}=0$ (eq.~\eqref{eq:central}), Hilbert--Schmidt positivity $\langle X, K_H X\rangle_2 = \norm{C_H X}_2^2 \ge 0$ (eq.~\eqref{eq:psd}), and rank-one graph Laplacian reduction (Corollary~\ref{cor:graph}). \texttt{WitnessHDiamond.lean} certifies Proposition~\ref{prop:diamond} (quartic discriminant identity, sign change, Bernstein strict monotonicity on $[26104/10000, 26105/10000]$, universal sign conditions on $A, B, A+B-C$, $A^{(1)}=0$, $J_{H_\diamond}=0$ modulo the ideal, and $(P_{H_\diamond})_{23}=15\sqrt{w}/4$). \texttt{WitnessHStar.lean} certifies Proposition~\ref{prop:hstar} (exact match $K_* = K_{H_*}|_{\cA}$, invertible block-diagonalization $B_8\oplus B_+\oplus B_-$, universal irreducibility $\ker K_* = \Z v_I$ via exact integer left-inverses, exact $4\times 4$ Leibniz determinants and $8\times 8$ Faddeev--LeVerrier recurrence for \eqref{eq:chi_star}, and universal Bernstein positivity isolating $\gamma_* \in (909/2000, 4547/10000)$). The analytic diamond-norm bounds, infinite-series Taylor remainders, and Riemann-sum limit theorems remain conventional mathematical proofs presented in full above and in Appendix~\ref{app:details}.
+  \item \textbf{AST-audited zero-float SymPy verifier} (\texttt{src/python/verify\_noncommuting\_v2.py}, tested via \texttt{pytest -W error}): self-audits its Python AST to exclude all floating-point literals, numeric calls, and float libraries, and independently replays all exact algebraic identities, Sturm root counts, and explicit rational matrix checks for $H_{\mathrm{gen}}, H_{\mathrm{hor}}, H_{\mathrm{cent}}, H_\diamond, H_*$.
+  \item \textbf{Numerical convergence, SDP, and figures:} deterministic NumPy/SciPy script \texttt{src/python/generate\_figures\_and\_sdp.py} reproducing Tables~\ref{tab:slopes}--\ref{tab:sdp} (certified primal--dual Watrous SDP gaps $< 3\times 10^{-11}$) and Figures~\ref{fig:hstar}--\ref{fig:hierarchy}.
+\end{itemize}
+
+\paragraph{AI assistance disclosure.}
+AI tools (Google Antigravity) assisted with formal Lean~4 proof engineering, symbolic/numerical verification code, and Version~2 manuscript preparation under the direction of Lluis Eriksson, who takes full responsibility for all mathematical and computational claims.
+
+\appendix
+\section{Proof details and norm bookkeeping}\label{app:details}
+
+\subsection{Channel conventions and diamond norm of CP maps}\label{app:conventions}
+For a linear superoperator $T : B(\cH) \to B(\cH)$,
+\[
+  \dnorm{T} = \sup_{m\ge 1} \norm{T \otimes \id_m}_{1\to 1};
+\]
+in dimension $d$ the supremum is attained at $m = d$. Every CPTP channel has diamond norm $1$. Left or right multiplication by $M\in B(\cH)$ has diamond norm $\norm{M}$ (spectral norm), so $\dnorm{\ad_H} \le 2\norm{H}$. The conditional expectations $E$ and $\Pi_H$ are CPTP channels and Hilbert--Schmidt orthogonal projections.
+
+For any completely positive map $\Psi(X) = \sum_k V_k X V_k^*$ on $B(\cH)$, we recall the elementary proof that $\dnorm{\Psi} = \norm{\Psi^*(I)}$. By convexity of the trace-norm unit ball of $B(\cH\otimes\C^d)$, $\dnorm{\Psi} = \norm{\Psi\otimes\id_d}_{1\to 1}$ is attained on a rank-one operator $|u\rangle\langle v|$ with $\norm{u}_2 = \norm{v}_2 = 1$. Since $\norm{|x\rangle\langle y|}_1 = \norm{x}_2\norm{y}_2$, the triangle inequality and Cauchy--Schwarz give
+\begin{align*}
+  \norm{(\Psi\otimes\id_d)(|u\rangle\langle v|)}_1
+  &\le \sum_k \norm{(V_k\otimes I)|u\rangle}_2\,\norm{(V_k\otimes I)|v\rangle}_2 \\
+  &\le \left(\sum_k \langle u|(V_k^* V_k\otimes I)|u\rangle\right)^{1/2}
+       \left(\sum_k \langle v|(V_k^* V_k\otimes I)|v\rangle\right)^{1/2} \\
+  &= \langle u|(\Psi^*(I)\otimes I)|u\rangle^{1/2}\,\langle v|(\Psi^*(I)\otimes I)|v\rangle^{1/2}
+   \le \norm{\Psi^*(I)}.
+\end{align*}
+Taking $u = v = |w\rangle\otimes|e_1\rangle$ where $|w\rangle$ is a top unit eigenvector of $\Psi^*(I)\ge 0$ attains equality, proving $\dnorm{\Psi} = \norm{\Psi^*(I)}$.
+
+\subsection{Taylor derivatives}\label{app:taylor}
+Writing $F(\tau) = E e^{-i\tau D} E e^{i\tau D} E$, Leibniz' rule yields
+\[
+  F^{(m)}(\tau) = \sum_{j=0}^{m} \binom{m}{j} E(-iD)^j e^{-i\tau D} E (iD)^{m-j} e^{i\tau D} E.
+\]
+Using submultiplicativity of $\dnorm{\cdot}$ and $\dnorm{E} = \dnorm{e^{\pm i\tau D}} = 1$,
+\[
+  \dnorm{F^{(m)}(\tau)} \le \sum_{j=0}^m \binom{m}{j} \dnorm{D}^m = 2^m \dnorm{D}^m \le (4\norm{H})^m.
+\]
+Dividing by $m!$ for $m=3,4,5,6$ produces the remainder constants $\frac{32}{3}\norm{H}^3$, $\frac{32}{3}\norm{H}^4$, $\frac{128}{15}\norm{H}^5$, and $\frac{256}{45}\norm{H}^6$ in Theorem~\ref{thm:taylor}.
+
+\subsection{Why block centrality implies \texorpdfstring{$M_H = 0$}{M\_H = 0}}\label{app:central}
+For any $X = \bigoplus_a X_a \in \cA$, the $a$-th diagonal block of $E[H,X]$ is $P_a(HX - XH)P_a = H_{aa} X_a - X_a H_{aa} = [E(H), X]_a$. The center $Z(\cA)$ consists of $\bigoplus_a \lambda_a P_a$ ($\lambda_a\in\C$), allowing distinct scalar energies on distinct blocks. If $E(H)\in Z(\cA)$, then $A_H = EDE = 0$, so both monomials in $M_H = \frac{i}{2}(A_H B_H - B_H A_H)$ vanish identically.
+
+\subsection{Spectrum-to-diamond conversion}\label{app:conversion}
+Let $T_t = e^{-tK_H}E - \Pi_H$ with $H_{\off}\neq 0$. Its Hilbert--Schmidt operator norm is $\norm{T_t}_{2\to 2} = e^{-\gamma_H t}$. Since $\norm{T_t \otimes \id_d}_{2\to 2} = \norm{T_t}_{2\to 2}$ and any $Z \in B(\cH\otimes\C^d)$ (rank at most $d^2$) obeys $\norm{W}_1 \le d\norm{W}_2$ and $\norm{Z}_2 \le \norm{Z}_1$, we obtain
+\[
+  \norm{(T_t\otimes\id_d)(Z)}_1 \le d\norm{(T_t\otimes\id_d)(Z)}_2 \le d\,e^{-\gamma_H t}\norm{Z}_2 \le d\,e^{-\gamma_H t}\norm{Z}_1.
+\]
+Taking the supremum over $\norm{Z}_1 \le 1$ proves the upper bound in \eqref{eq:mixing}.
+
+\section{Exact spectral data for \texorpdfstring{$H_*$}{H*}}\label{app:spectrum}
+The 16 ordered eigenvalues of $K_{H_*}|_{\cA}$, rounded to nine decimal places for display, are:
+\begin{align*}
+  &0, & &0.454599532, & &1.209862210, & &1.923717458,\\
+  &2.614380960, & &2.731408082, & &4.371410896, & &4.925803281,\\
+  &7.366074024, & &8, & &8.194862754, & &8.796685623,\\
+  &9.220870692, & &12.424734434, & &12.548188836, & &19.217401218.
+\end{align*}
+In the exact invariant block decomposition of Proposition~\ref{prop:hstar}:
+\begin{itemize}
+  \item $B_8$ (diagonal-entry modes, $\chi_{B_8}(x)=x(x-8)q_3(x)$) carries $0$, $8$, and the six roots of $q_3$ ($\approx 1.209862,\; 2.614381,\; 4.371411,\; 7.366074,\; 9.220871,\; 19.217401$);
+  \item $B_+$ (symmetric off-diagonal coherences, $\chi_{B_+}(x)=q_2(x)$) carries the connectivity gap $\gamma_* \approx 0.454600$ together with $\approx 4.925803,\; 8.194863,\; 12.424734$;
+  \item $B_-$ (antisymmetric off-diagonal coherences, $\chi_{B_-}(x)=q_1(x)$) carries the four roots of $q_1$ ($\approx 1.923717,\; 2.731408,\; 8.796686,\; 12.548189$).
+\end{itemize}
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+\end{document}

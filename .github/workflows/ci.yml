@@ -1,0 +1,45 @@
+name: Verification CI
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Lean 4.36.0 via elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+
+      - name: Verify standalone zero-Mathlib Lean 4.36.0 formalization (40 theorems)
+        working-directory: src/lean
+        run: |
+          lean --version
+          lean -DwarningAsError=true -o BlockDiffusionCore.olean BlockDiffusionCore.lean
+          LEAN_PATH=. lean -DwarningAsError=true -o WitnessHDiamond.olean WitnessHDiamond.lean
+          LEAN_PATH=. lean -DwarningAsError=true -o WitnessHStar.olean WitnessHStar.lean
+          LEAN_PATH=. lean -DwarningAsError=true AuditAxioms.lean | tee audit_out.txt
+          test "$(grep -c '^'\''.*'\'' ' audit_out.txt)" -eq 40
+          ! grep -E "sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler" audit_out.txt
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install sympy pytest
+
+      - name: Run AST-audited zero-float SymPy verifier and pytest suite
+        run: |
+          python src/python/verify_noncommuting_v2.py
+          PYTHONPATH=src/python pytest -W error -v src/python/test_noncommuting_v2.py
