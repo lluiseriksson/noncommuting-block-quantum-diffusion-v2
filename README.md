@@ -1,6 +1,6 @@
 # Noncommuting Block Measurements Generate Quantum Diffusion (v2)
 
-Companion formalization, AST-audited zero-float symbolic verifier, certified primal--dual Watrous diamond-norm SDP benchmarks, and LaTeX manuscript source for:
+Companion formalization, AST-audited zero-float symbolic verifier, numerical primal--dual Watrous half-diamond-norm SDP brackets, and LaTeX manuscript source for:
 
 **Lluis Eriksson** (Independent Researcher, Östersund, Sweden · `editor@airr.science`),
 *Noncommuting Block Measurements Generate Quantum Diffusion: A Three-Obstruction Convergence Hierarchy, a Noncommutative Connectivity Gap, and Exact Algebraic Architectures*,
