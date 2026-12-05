@@ -7,7 +7,27 @@
     "local_slope_after_M": 3.999922751737623,
     "product_slope": -0.5171031562572863,
     "scaled_residual_slope": -0.5006036823094174,
-    "orientation_slope": -0.5002893930584295
+    "orientation_slope": -0.5002893930584295,
+    "sdp_half_diamond": [
+      {
+        "n": 16,
+        "half_diamond_primal": 0.005534150559137232,
+        "half_diamond_dual": 0.005534151100743349,
+        "duality_gap": 5.4160611672599e-10
+      },
+      {
+        "n": 64,
+        "half_diamond_primal": 0.0026867217364847534,
+        "half_diamond_dual": 0.002686721738572345,
+        "duality_gap": 2.0875918181617603e-12
+      },
+      {
+        "n": 256,
+        "half_diamond_primal": 0.0013327482606814716,
+        "half_diamond_dual": 0.0013327482607843714,
+        "duality_gap": 1.0289989346712325e-13
+      }
+    ]
   },
   "H_hor": {
     "norm_H": 0.8141541344957349,
@@ -58,7 +78,27 @@
     "local_slope": 3.998598443702324,
     "product_slope": -1.5129230659995836,
     "scaled_residual_slope": -0.5007559956500185,
-    "orientation_slope": -1.5001981391634742
+    "orientation_slope": -1.5001981391634742,
+    "sdp_half_diamond": [
+      {
+        "n": 256,
+        "half_diamond_primal": 1.9669017729919796e-06,
+        "half_diamond_dual": 1.9669017883627163e-06,
+        "duality_gap": 1.5370736740425838e-14
+      },
+      {
+        "n": 1024,
+        "half_diamond_primal": 2.4119773176567606e-07,
+        "half_diamond_dual": 2.4119776547764506e-07,
+        "duality_gap": 3.3711969004840685e-14
+      },
+      {
+        "n": 4096,
+        "half_diamond_primal": 2.986424310812949e-08,
+        "half_diamond_dual": 2.986430651894487e-08,
+        "duality_gap": 6.341081538355817e-14
+      }
+    ]
   },
   "H_star_eigs_16": [
     2.220446049194922e-15,

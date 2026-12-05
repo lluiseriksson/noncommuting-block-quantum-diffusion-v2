@@ -407,6 +407,37 @@ def main() -> int:
             }
         )
 
+    # Branch 1 (H_gen, d=4, t=0.4) and Branch 3 (H_diamond, d=3, t=0.1) Watrous half-diamond SDP brackets
+    sdp_rows_gen = []
+    for n in (16, 64, 256):
+        tau = np.sqrt(t_two / n)
+        Pg_n = np.linalg.matrix_power(phi_tau_superop(H_gen, ops_gen["E"], tau), n)
+        cert = certified_half_diamond_norm(Pg_n - lim_gen, 4)
+        assert cert["duality_gap"] < 1e-8, f"SDP gap too large for H_gen at n={n}: {cert}"
+        sdp_rows_gen.append(
+            {
+                "n": n,
+                "half_diamond_primal": cert["primal_lower"],
+                "half_diamond_dual": cert["dual_upper"],
+                "duality_gap": cert["duality_gap"],
+            }
+        )
+
+    sdp_rows_dia = []
+    for n in (256, 1024, 4096):
+        tau = np.sqrt(t_dia / n)
+        Pd_n = np.linalg.matrix_power(phi_tau_superop(H_dia, ops_dia["E"], tau), n)
+        cert = certified_half_diamond_norm(Pd_n - lim_dia, 3)
+        assert cert["duality_gap"] < 1e-8, f"SDP gap too large for H_diamond at n={n}: {cert}"
+        sdp_rows_dia.append(
+            {
+                "n": n,
+                "half_diamond_primal": cert["primal_lower"],
+                "half_diamond_dual": cert["dual_upper"],
+                "duality_gap": cert["duality_gap"],
+            }
+        )
+
     # 5. Exact spectrum of K_{H_*} (16 eigenvalues on A)
     # Build 16x16 matrix on A from exact_certificates / h_star_lean_data.json
     lean_data = json.loads((data_dir / "h_star_lean_data.json").read_text(encoding="utf-8"))
@@ -423,6 +454,7 @@ def main() -> int:
             "product_slope": fit_loglog_slope(ns_two, prod_gen),
             "scaled_residual_slope": fit_loglog_slope(ns_two, res_gen),
             "orientation_slope": fit_loglog_slope(ns_two, orient_gen),
+            "sdp_half_diamond": sdp_rows_gen,
         },
         "H_hor": {
             "norm_H": h_hor,
@@ -452,6 +484,7 @@ def main() -> int:
             "product_slope": fit_loglog_slope(ns_dia[1:], prod_dia[1:]),
             "scaled_residual_slope": fit_loglog_slope(ns_dia[1:], res_dia[1:]),
             "orientation_slope": fit_loglog_slope(ns_dia[1:], orient_dia[1:]),
+            "sdp_half_diamond": sdp_rows_dia,
         },
         "H_star_eigs_16": [float(x) for x in eigs_star],
     }
